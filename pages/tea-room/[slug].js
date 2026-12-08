@@ -104,42 +104,238 @@ const MediaBlock = ({ block }) => {
     )
 }
 
-const HandoffVisual = () => {
-    const surface = useColorModeValue('rgba(255, 255, 255, 0.24)', '#25231f')
-    const border = useColorModeValue('rgba(32, 32, 35, 0.18)', 'rgba(240, 231, 219, 0.2)')
-    const text = useColorModeValue('#202023', '#f0e7db')
-    const muted = useColorModeValue('#666666', 'rgba(240, 231, 219, 0.62)')
-    const accent = useColorModeValue('#2c7a7b', '#88ccca')
-    const connector = useColorModeValue('#b9ab99', '#4b4a47')
-    const steps = [
-        ['01', 'DS firmware', 'ARM7 + ARM9', 'reset vectors'],
-        ['02', 'Slot-2 ROM', '0x08000000', 'cartridge visible'],
-        ['03', 'HALTCNT', '0x04000301', 'write 0x40'],
-        ['04', 'GBA core', '0x08000000', 'execution continues']
-    ]
+const useVisualColors = () => ({
+    surface: useColorModeValue('rgba(255, 255, 255, 0.24)', '#25231f'),
+    border: useColorModeValue('rgba(32, 32, 35, 0.18)', 'rgba(240, 231, 219, 0.2)'),
+    text: useColorModeValue('#202023', '#f0e7db'),
+    muted: useColorModeValue('#666666', 'rgba(240, 231, 219, 0.62)'),
+    accent: useColorModeValue('#2c7a7b', '#88ccca'),
+    connector: useColorModeValue('#b9ab99', '#4b4a47')
+})
+
+const VisualFrame = ({ block, colors, children }) => (
+    <Box
+        as="figure"
+        bg={colors.surface}
+        borderY="1px solid"
+        borderColor={colors.border}
+        px={[4, 6]}
+        py={[5, 6]}
+        my={2}
+        overflow="hidden"
+    >
+        <Text color={colors.accent} fontFamily="mono" fontSize="xs" letterSpacing="0.08em" textTransform="uppercase">
+            {block.eyebrow}
+        </Text>
+        <Heading as="h3" color={colors.text} fontSize={['xl', '2xl']} mt={2}>
+            {block.title}
+        </Heading>
+        <Text color={colors.muted} fontSize="sm" lineHeight="1.7" mt={2} maxW="620px">
+            {block.subtitle}
+        </Text>
+        {children}
+        <Text as="figcaption" color={colors.muted} fontSize="xs" lineHeight="1.6" mt={3}>
+            {block.caption}
+        </Text>
+    </Box>
+)
+
+const StackRaceVisual = ({ block }) => {
+    const colors = useVisualColors()
+    const { border, muted, text } = colors
 
     return (
-        <Box
-            as="figure"
-            bg={surface}
-            borderY="1px solid"
-            borderColor={border}
-            px={[4, 6]}
-            py={[5, 6]}
-            my={2}
-            overflow="hidden"
-        >
-            <Text color={accent} fontFamily="mono" fontSize="xs" letterSpacing="0.08em" textTransform="uppercase">
-                transition trace
-            </Text>
-            <Heading as="h3" color={text} fontSize={['xl', '2xl']} mt={2}>
-                One cartridge, two machine states
-            </Heading>
-            <Text color={muted} fontSize="sm" lineHeight="1.7" mt={2} maxW="620px">
-                The ROM address remains familiar. What changes is the core that owns execution.
-            </Text>
+        <VisualFrame block={block} colors={colors}>
+            <Stack spacing={5} mt={6}>
+                {block.lanes.map(lane => (
+                    <Box key={lane.label}>
+                        <Text color={muted} fontFamily="mono" fontSize="11px" mb={2}>
+                            {lane.label}
+                        </Text>
+                        <Box display="flex" flexWrap={['wrap', 'nowrap']} gap={2}>
+                            {lane.hops.map((hop, index) => (
+                                <Box
+                                    key={hop}
+                                    className="race-hop"
+                                    flex="1"
+                                    minW={['30%', 0]}
+                                    border="1px solid"
+                                    borderColor={border}
+                                    color={text}
+                                    fontFamily="mono"
+                                    fontSize="11px"
+                                    px={2}
+                                    py={2}
+                                    textAlign="center"
+                                    whiteSpace="nowrap"
+                                    // same delay per hop in every lane, so fewer hops finish sooner
+                                    sx={{ animation: `race-hop-lit 6s ease-in-out ${index * 0.8}s infinite` }}
+                                >
+                                    {hop}
+                                </Box>
+                            ))}
+                        </Box>
+                    </Box>
+                ))}
+            </Stack>
+        </VisualFrame>
+    )
+}
 
-            <SimpleGrid columns={[1, 4]} spacing={[3, 4]} mt={6}>
+const GrowthVisual = ({ block }) => {
+    const colors = useVisualColors()
+    const { accent, connector, muted, text } = colors
+    const max = Math.max(...block.bars.map(bar => bar.value))
+
+    return (
+        <VisualFrame block={block} colors={colors}>
+            <Stack spacing={3} mt={6}>
+                {block.bars.map((bar, index) => (
+                    <Box key={bar.label} display="grid" gridTemplateColumns={['1fr', '190px 1fr 56px']} gap={[1, 3]} alignItems="center">
+                        <Text color={muted} fontSize="xs">
+                            {bar.label}
+                        </Text>
+                        <Box h="10px" bg={connector} overflow="hidden">
+                            <Box
+                                className="growth-bar"
+                                h="full"
+                                bg={accent}
+                                w={`${(bar.value / max) * 100}%`}
+                                sx={{ transformOrigin: 'left', animation: `growth-fill 7s cubic-bezier(0.45, 0, 0.25, 1) ${index * 0.35}s infinite backwards` }}
+                            />
+                        </Box>
+                        <Text color={text} fontFamily="mono" fontSize="xs" textAlign={['left', 'right']}>
+                            {bar.value.toLocaleString('en-US')}
+                        </Text>
+                    </Box>
+                ))}
+            </Stack>
+        </VisualFrame>
+    )
+}
+
+// A log that types itself out, one line after another, then clears and repeats.
+const TerminalVisual = ({ block }) => {
+    const colors = useVisualColors()
+    const { accent, border, muted, text } = colors
+    const lines = block.lines
+    const step = 100 / (lines.length + 2)
+    // Per-line keyframes so every line clears at the same moment, then the log restarts.
+    const keyframes = lines
+        .map((line, index) => {
+            const start = (index * step).toFixed(2)
+            const typed = (index * step + step * 0.7).toFixed(2)
+            return `@keyframes term-line-${lines.length}-${index} {
+                0%, ${start}% { max-width: 0; opacity: 1; }
+                ${typed}%, 92% { max-width: ${line.length + 2}ch; opacity: 1; }
+                97%, 100% { max-width: ${line.length + 2}ch; opacity: 0; }
+            }`
+        })
+        .join('\n')
+
+    return (
+        <VisualFrame block={block} colors={colors}>
+            <Box border="1px solid" borderColor={border} mt={6} px={4} py={4} fontFamily="mono" fontSize={['10px', '12px']} lineHeight="1.9" overflowX="auto">
+                {lines.map((line, index) => {
+                    const isCommand = line.startsWith('$ ')
+                    return (
+                        <Box
+                            key={line}
+                            className="term-line"
+                            color={isCommand ? text : muted}
+                            whiteSpace="pre"
+                            overflow="hidden"
+                            sx={{ animation: `term-line-${lines.length}-${index} 12s steps(28, end) infinite` }}
+                        >
+                            {isCommand ? (
+                                <>
+                                    <Box as="span" color={accent}>$</Box>
+                                    {line.slice(1)}
+                                </>
+                            ) : (
+                                line
+                            )}
+                        </Box>
+                    )
+                })}
+                <Box className="term-caret" display="inline-block" w="0.6em" h="1.1em" bg={accent} mt={1} verticalAlign="middle" />
+            </Box>
+            <style jsx global>{`${keyframes}`}</style>
+        </VisualFrame>
+    )
+}
+
+// A ring with one arc orbiting it: the four stages repeat until the game runs further.
+const LoopVisual = ({ block }) => {
+    const colors = useVisualColors()
+    const { accent, border, connector, muted, text } = colors
+    const [first, second, third, fourth] = block.stages
+    const Stage = ({ stage, align }) => (
+        <Box textAlign={align} px={1}>
+            <Text color={accent} fontFamily="mono" fontSize="10px">
+                {stage[0]}
+            </Text>
+            <Text color={text} fontFamily="heading" fontWeight="700" fontSize={['sm', 'md']}>
+                {stage[1]}
+            </Text>
+            <Text color={muted} fontFamily="mono" fontSize="11px">
+                {stage[2]}
+            </Text>
+        </Box>
+    )
+
+    return (
+        <VisualFrame block={block} colors={colors}>
+            <Box display="grid" gridTemplateColumns="1fr auto 1fr" alignItems="center" gap={[2, 6]} mt={6}>
+                <Stack spacing={10}>
+                    <Stage stage={first} align="right" />
+                    <Stage stage={fourth} align="right" />
+                </Stack>
+                <Box position="relative" w={['130px', '180px']} h={['130px', '180px']}>
+                    <Box as="svg" viewBox="0 0 100 100" w="full" h="full" aria-hidden="true">
+                        <circle cx="50" cy="50" r="44" fill="none" stroke={connector} strokeWidth="1" strokeDasharray="2 3" />
+                        <circle cx="50" cy="50" r="44" fill="none" stroke={border} strokeWidth="1" />
+                        <Box
+                            as="circle"
+                            className="loop-arc"
+                            cx="50"
+                            cy="50"
+                            r="44"
+                            fill="none"
+                            stroke={accent}
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeDasharray="38 239"
+                            sx={{ transformOrigin: '50px 50px', animation: 'loop-orbit 6s linear infinite' }}
+                        />
+                    </Box>
+                    <Box position="absolute" inset={0} display="flex" alignItems="center" justifyContent="center" flexDirection="column">
+                        <Text color={muted} fontFamily="mono" fontSize="10px">
+                            {block.centerLabel}
+                        </Text>
+                        <Text color={text} fontFamily="mono" fontSize={['11px', '13px']}>
+                            {block.center}
+                        </Text>
+                    </Box>
+                </Box>
+                <Stack spacing={10}>
+                    <Stage stage={second} align="left" />
+                    <Stage stage={third} align="left" />
+                </Stack>
+            </Box>
+        </VisualFrame>
+    )
+}
+
+const FlowVisual = ({ block }) => {
+    const colors = useVisualColors()
+    const { accent, border, connector, muted, text } = colors
+    const steps = block.steps
+    const cycle = steps.length * 1.25
+
+    return (
+        <VisualFrame block={block} colors={colors}>
+            <SimpleGrid columns={[1, steps.length]} spacing={[3, 4]} mt={6}>
                 {steps.map(([number, title, address, detail], index) => (
                     <Box
                         key={number}
@@ -173,7 +369,7 @@ const HandoffVisual = () => {
                             color={accent}
                             fontFamily="mono"
                             fontSize="10px"
-                            sx={{ animationDelay: `${index * 1.25}s` }}
+                            sx={{ animation: `handoff-step-pulse ${cycle}s ease-in-out ${index * 1.25}s infinite` }}
                         >
                             {number}
                         </Box>
@@ -191,32 +387,55 @@ const HandoffVisual = () => {
             </SimpleGrid>
 
             <Box position="relative" h="2px" bg={connector} mt={5} overflow="hidden">
-                <Box className="handoff-signal" position="absolute" insetY={0} w="24%" bg={accent} />
+                <Box
+                    className="handoff-signal"
+                    position="absolute"
+                    insetY={0}
+                    w="24%"
+                    bg={accent}
+                    sx={{ animation: `handoff-signal-flow ${cycle}s cubic-bezier(0.45, 0, 0.25, 1) infinite` }}
+                />
             </Box>
-            <Text as="figcaption" color={muted} fontSize="xs" lineHeight="1.6" mt={3}>
-                Firmware boot → Slot-2 mapping → HALTCNT request → runtime-owned GBA execution
-            </Text>
+        </VisualFrame>
+    )
+}
 
-            <style jsx global>{`
-                @keyframes handoff-step-pulse {
-                    0%, 14%, 100% { background: transparent; color: ${accent}; transform: scale(1); }
-                    6% { background: ${accent}; color: ${surface}; transform: scale(1.08); }
+// One global copy of the keyframes, so any visual can appear alone on a page.
+const VisualStyles = () => {
+    const { accent, surface } = useVisualColors()
+
+    return (
+        <style jsx global>{`
+            @keyframes handoff-step-pulse {
+                0%, 14%, 100% { background: transparent; color: ${accent}; transform: scale(1); }
+                6% { background: ${accent}; color: ${surface}; transform: scale(1.08); }
+            }
+            @keyframes handoff-signal-flow {
+                from { left: -24%; }
+                to { left: 100%; }
+            }
+            @keyframes race-hop-lit {
+                0%, 100% { background: transparent; color: inherit; }
+                4%, 12% { background: ${accent}; color: ${surface}; }
+            }
+            @keyframes growth-fill {
+                0% { transform: scaleX(0); }
+                35%, 100% { transform: scaleX(1); }
+            }
+            @keyframes loop-orbit {
+                to { transform: rotate(360deg); }
+            }
+            @keyframes term-caret-blink {
+                0%, 49% { opacity: 1; }
+                50%, 100% { opacity: 0; }
+            }
+            .term-caret { animation: term-caret-blink 1.1s steps(1) infinite; }
+            @media (prefers-reduced-motion: reduce) {
+                .handoff-step, .handoff-signal, .race-hop, .growth-bar, .loop-arc, .term-line, .term-caret {
+                    animation: none !important;
                 }
-                @keyframes handoff-signal-flow {
-                    from { transform: translateX(-105%); }
-                    to { transform: translateX(425%); }
-                }
-                .handoff-step {
-                    animation: handoff-step-pulse 5s ease-in-out infinite;
-                }
-                .handoff-signal {
-                    animation: handoff-signal-flow 5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    .handoff-step, .handoff-signal { animation: none !important; }
-                }
-            `}</style>
-        </Box>
+            }
+        `}</style>
     )
 }
 
@@ -226,6 +445,7 @@ const TeaPost = ({ post }) => {
 
     return (
         <Layout title={post.title}>
+            <VisualStyles />
             <Container maxW="none" px={0}>
                 <Section delay={0.05}>
                     <NextLink href="/tea-room" passHref>
@@ -265,8 +485,24 @@ const TeaPost = ({ post }) => {
                                 return <MediaBlock key={`${block.src}-${index}`} block={block} />
                             }
 
-                            if (block.type === 'handoff') {
-                                return <HandoffVisual key={`handoff-${index}`} />
+                            if (block.type === 'flow') {
+                                return <FlowVisual key={`flow-${index}`} block={block} />
+                            }
+
+                            if (block.type === 'race') {
+                                return <StackRaceVisual key={`race-${index}`} block={block} />
+                            }
+
+                            if (block.type === 'terminal') {
+                                return <TerminalVisual key={`terminal-${index}`} block={block} />
+                            }
+
+                            if (block.type === 'loop') {
+                                return <LoopVisual key={`loop-${index}`} block={block} />
+                            }
+
+                            if (block.type === 'growth') {
+                                return <GrowthVisual key={`growth-${index}`} block={block} />
                             }
 
                             if (block.type === 'heading') {
