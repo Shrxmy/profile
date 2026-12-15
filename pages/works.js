@@ -40,6 +40,20 @@ const projects = [
         description: 'A clean-room emulator host focused on in-house GBA and DS core development.'
     },
     {
+        id: 'vitags',
+        title: 'VitaGS',
+        category: 'Emulation research',
+        thumbnail: '/images/work/vitags.jpg',
+        description: 'Draws PS2 graphics directly on the PS Vita GPU, for recompiled PS2 games.'
+    },
+    {
+        id: 'recomptrace',
+        title: 'RecompTrace',
+        category: 'Emulation research',
+        thumbnail: '/images/work/recomptrace.jpg',
+        description: 'Finds the functions and jumps a PS2 game hides, so it can be recompiled to native code.'
+    },
+    {
         id: 'evosys',
         title: 'UST EVoSys 2.0',
         category: 'Web application',
