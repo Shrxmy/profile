@@ -12,34 +12,6 @@ import { GridItem, WorkGridItem } from '../components/grid-item'
 
 const projects = [
     {
-        id: 'heekki',
-        title: 'Heekki',
-        category: 'Discord bot',
-        thumbnail: '/images/work/heekki.jpg',
-        description: 'A LOONA-themed Discord bot with music, welcome cards, games, member profiles, and lookups.'
-    },
-    {
-        id: 'agml-densecbam',
-        title: 'AGML-DenseCBAM',
-        category: 'Machine learning research',
-        thumbnail: '/images/work/agml-densecbam.jpg',
-        description: 'Attention-guided multi-task learning for TMD classification using panoramic radiographs.'
-    },
-    {
-        id: 'gtd-focalresnet',
-        title: 'GTD-FocalResNet',
-        category: 'Machine learning research',
-        thumbnail: '/images/work/gtd-focalresnet.png',
-        description: 'A residual focal-loss neural model for attack success prediction on the Global Terrorism Database.'
-    },
-    {
-        id: 'emugbds',
-        title: 'emuGBDS',
-        category: 'Emulation research',
-        thumbnail: '/images/work/emugbds.jpg',
-        description: 'A clean-room emulator host focused on in-house GBA and DS core development.'
-    },
-    {
         id: 'vitags',
         title: 'VitaGS',
         category: 'Emulation research',
@@ -54,11 +26,46 @@ const projects = [
         description: 'Finds the functions and jumps a PS2 game hides, so it can be recompiled to native code.'
     },
     {
+        id: 'agml-densecbam',
+        title: 'AGML-DenseCBAM',
+        category: 'Machine learning research',
+        thumbnail: '/images/work/agml-densecbam.jpg',
+        description: 'Attention-guided multi-task learning for TMD classification using panoramic radiographs.'
+    },
+    {
+        id: 'heekki',
+        title: 'Heekki',
+        category: 'Discord bot',
+        thumbnail: '/images/work/heekki.jpg',
+        description: 'A LOONA-themed Discord bot with music, welcome cards, games, member profiles, and lookups.'
+    },
+    {
         id: 'evosys',
         title: 'UST EVoSys 2.0',
         category: 'Web application',
         thumbnail: '/images/work/evosys.png',
         description: 'A Next.js and PostgreSQL rewrite of a legacy ASP.NET voting system, with transactional ballots and private receipts.'
+    },
+    {
+        id: 'emugbds',
+        title: 'emuGBDS',
+        category: 'Emulation research',
+        thumbnail: '/images/work/emugbds.jpg',
+        description: 'A clean-room emulator host focused on in-house GBA and DS core development.'
+    },
+    {
+        id: 'gtd-focalresnet',
+        title: 'GTD-FocalResNet',
+        category: 'Machine learning research',
+        thumbnail: '/images/work/gtd-focalresnet.png',
+        description: 'A residual focal-loss neural model for attack success prediction on the Global Terrorism Database.'
+    },
+    {
+        id: 'bondcalculator',
+        title: 'Bond Calculator',
+        category: 'Data application',
+        thumbnail: '/images/work/bondcalcthumb.png',
+        description: 'A Streamlit app for bond prices, yields, duration, and yield curve analysis.'
     },
     {
         id: 'cssapply',
@@ -73,13 +80,6 @@ const projects = [
         category: 'Data engineering',
         thumbnail: '/images/work/dwhthumb.png',
         description: 'An end-to-end warehouse orchestrated with Airflow and loaded into PostgreSQL.'
-    },
-    {
-        id: 'bondcalculator',
-        title: 'Bond Calculator',
-        category: 'Data application',
-        thumbnail: '/images/work/bondcalcthumb.png',
-        description: 'A Streamlit app for bond prices, yields, duration, and yield curve analysis.'
     },
     {
         id: 'profilewebsite',
