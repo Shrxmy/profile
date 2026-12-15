@@ -1,6 +1,6 @@
 import { Container, Badge, Link, List, ListItem, Box } from '@chakra-ui/react'
 import { ExternalLinkIcon } from '@chakra-ui/icons'
-import { Title, Meta } from '../../components/pageprops'
+import { Title, WorkImage, Meta } from '../../components/pageprops'
 import P from '../../components/paragraphs'
 import Layout from '../../components/layouts/article'
 
@@ -41,6 +41,10 @@ const Work = () => {
                         </ListItem>
                     </List>
                 </Box>
+
+                <Box p={2} />
+
+                <WorkImage src="/images/work/agml-system.png" alt="AGML-DenseCBAM system architecture: data audit, five-fold split, input preparation, training and evaluation" />
             </Container>
         </Layout>
     )
