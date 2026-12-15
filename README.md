@@ -1,20 +1,17 @@
-# Paulo's Profile Website (v3)
+# profile
 
-My personal site: a place for my projects, a few write-ups, and a little mushroom that spins.
+my personal site (v3): projects, a few write-ups, and a little mushroom that spins. it started from [craftzdog's homepage](https://www.craftz.dog/) and his [react + three.js tutorial](https://youtu.be/bSMZgXzC9AA), then i kept changing stuff until most of it was mine.
 
-It started from [craftzdog's homepage](https://www.craftz.dog/) and his [React + Three.js tutorial](https://youtu.be/bSMZgXzC9AA). Over time I reworked most of it to fit my own style.
+## what's in here
 
-## What's on it
+- **works**: things i've built, from web apps to emulator and ml research stuff
+- **tea room**: my blog. progress notes, plus a little brewing terminal you can play with
+- **the mushroom**: the spinning 3d model on the home page (v1 had yuna from *world of final fantasy* by robukan instead)
+- **404 page**: the mushroom shows up there too
 
-- **Works**: projects I've built, from web apps to emulator and research work.
-- **Tea Room**: my blog, with progress notes and a small interactive "brewing" corner.
-- **The 3D model**: the spinning voxel model on the home page. (v1 had Yuna from *World of Final Fantasy*, by Robukan.)
+built with next.js, react, chakra ui, framer motion and three.js.
 
-## Built with
-
-Next.js, React, Chakra UI, Framer Motion and Three.js.
-
-## Running it yourself
+## run it
 
 ```bash
 git clone https://github.com/Shrxmy/profile.git
@@ -23,10 +20,8 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000.
+then open http://localhost:3000.
 
-## Credits
+## credits
 
-Feel free to fork it and learn from it for your own site. If you do, please credit craftzdog, since his tutorial is where this began. Crediting me is optional, but appreciated!
-
-&copy; Paulo Tumabing
+fork it and make it yours if you want. just credit craftzdog somewhere on your site, since his tutorial is where this began. crediting me is optional (but appreciated).
