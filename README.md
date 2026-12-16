@@ -24,4 +24,4 @@ then open http://localhost:3000.
 
 ## credits
 
-fork it and make it yours if you want. just credit craftzdog somewhere on your site, since his tutorial is where this began. crediting me is optional (but appreciated).
+fork it and make it yours if you want. crediting me is optional (but appreciated).
